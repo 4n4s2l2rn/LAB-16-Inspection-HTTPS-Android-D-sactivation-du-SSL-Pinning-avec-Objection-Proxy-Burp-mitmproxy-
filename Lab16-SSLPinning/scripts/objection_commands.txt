@@ -1,0 +1,86 @@
+# =============================================================
+# LAB 16 — Commandes Objection & Frida
+# Référence rapide pour le bypass SSL Pinning
+# =============================================================
+
+# -------------------------------------------------------------
+# ÉTAPE 0 : Prérequis sur le device (root ou frida-server)
+# -------------------------------------------------------------
+
+# Pousser frida-server sur le device (adapter la version/ABI)
+adb push frida-server-16.x.x-android-arm64 /data/local/tmp/frida-server
+adb shell chmod +x /data/local/tmp/frida-server
+adb shell /data/local/tmp/frida-server &
+
+# Vérifier que frida voit le device
+frida-ls-devices
+
+# Lister les processus en cours
+frida-ps -U
+
+# -------------------------------------------------------------
+# ÉTAPE 1 : Lancer Objection sur l'app cible
+# -------------------------------------------------------------
+
+# Attacher à une app déjà lancée
+objection -g com.example.sslpinningdemo explore
+
+# Lancer l'app et s'y attacher (spawn mode)
+objection -g com.example.sslpinningdemo explore --startup-command "android sslpinning disable"
+
+# -------------------------------------------------------------
+# ÉTAPE 2 : Commandes dans le shell Objection
+# -------------------------------------------------------------
+
+# Bypass SSL Pinning (désactive OkHttp CertificatePinner + TrustManager custom)
+android sslpinning disable
+
+# Version silencieuse (moins de logs)
+android sslpinning disable --quiet
+
+# Voir les classes chargées (utile pour identifier les pinners custom)
+android hooking list classes | grep -i ssl
+android hooking list classes | grep -i pin
+android hooking list classes | grep -i okhttp
+
+# Lister les méthodes d'une classe spécifique
+android hooking list class_methods okhttp3.CertificatePinner
+
+# Hooker une méthode pour logger ses appels
+android hooking watch class_method okhttp3.CertificatePinner.check --dump-args --dump-return
+
+# Lister les activités de l'app
+android hooking list activities
+
+# Démarrer une activité spécifique
+android intent launch_activity com.example.sslpinningdemo.MainActivity
+
+# Voir les SharedPreferences
+android data dump --app com.example.sslpinningdemo
+
+# -------------------------------------------------------------
+# ÉTAPE 3 : Frida scripts avancés (si Objection insuffisant)
+# -------------------------------------------------------------
+
+# Bypass via script Frida directement
+frida -U -f com.example.sslpinningdemo -l ssl_bypass.js --no-pause
+
+# Utiliser le script universel de bypass (frida-codeshare)
+frida -U --codeshare pcipolloni/universal-android-ssl-pinning-bypass-with-frida \
+  -f com.example.sslpinningdemo
+
+# Attacher à un processus déjà lancé
+frida -U -n "SSL Pinning Demo" -l ssl_bypass.js
+
+# -------------------------------------------------------------
+# ÉTAPE 4 : Nettoyer après le TP
+# -------------------------------------------------------------
+
+# Supprimer frida-server du device
+adb shell rm /data/local/tmp/frida-server
+
+# Retirer la config proxy
+adb shell settings put global http_proxy :0
+
+# Désinstaller l'app de test
+adb uninstall com.example.sslpinningdemo

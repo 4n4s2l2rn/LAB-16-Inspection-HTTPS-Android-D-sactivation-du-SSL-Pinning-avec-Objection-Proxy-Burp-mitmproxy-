@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1117"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Header -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LAB 16"
+            android:textSize="11sp"
+            android:textColor="#78909C"
+            android:letterSpacing="0.15"
+            android:gravity="center"
+            android:paddingBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SSL Pinning Inspector"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#ECEFF1"
+            android:gravity="center"
+            android:paddingBottom="20dp" />
+
+        <!-- Statut global -->
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SSL Pinning activé"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="20dp"
+            tools:text="SSL Pinning activé" />
+
+        <!-- Carte : Configuration active -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CONFIGURATION"
+                android:textSize="10sp"
+                android:textColor="#78909C"
+                android:letterSpacing="0.12"
+                android:paddingBottom="10dp" />
+
+            <TextView
+                android:id="@+id/tvMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CertificatePinner OkHttp : ACTIF"
+                android:textSize="13sp"
+                android:fontFamily="monospace"
+                android:paddingBottom="6dp"
+                tools:text="CertificatePinner OkHttp : ACTIF" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="network_security_config.xml : ACTIF"
+                android:textSize="13sp"
+                android:textColor="#FFA500"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Carte : Requête -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="REQUÊTE"
+                android:textSize="10sp"
+                android:textColor="#78909C"
+                android:letterSpacing="0.12"
+                android:paddingBottom="10dp" />
+
+            <TextView
+                android:id="@+id/tvRequest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Aucune requête envoyée"
+                android:textSize="13sp"
+                android:textColor="#ECEFF1"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Carte : Réponse -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="RÉPONSE / EXCEPTION"
+                android:textSize="10sp"
+                android:textColor="#78909C"
+                android:letterSpacing="0.12"
+                android:paddingBottom="10dp" />
+
+            <TextView
+                android:id="@+id/tvResponse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textSize="13sp"
+                android:textColor="#78909C"
+                android:fontFamily="monospace"
+                android:minLines="4" />
+        </LinearLayout>
+
+        <!-- Bouton requête -->
+        <Button
+            android:id="@+id/btnRequest"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Envoyer requête HTTPS"
+            android:textColor="#ECEFF1"
+            android:backgroundTint="#1F6FEB"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Bouton toggle pinning Java -->
+        <Button
+            android:id="@+id/btnTogglePin"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Désactiver CertificatePinner"
+            android:textColor="#ECEFF1"
+            android:backgroundTint="#37474F"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Hint Logcat -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Filtrer Logcat : SSL_PINNING_LAB"
+            android:textSize="11sp"
+            android:textColor="#455A64"
+            android:gravity="center"
+            android:fontFamily="monospace" />
+
+    </LinearLayout>
+</ScrollView>

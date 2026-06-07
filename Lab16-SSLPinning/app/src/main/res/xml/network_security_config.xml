@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    LAB 16 — Network Security Configuration
+    =========================================
+    Ce fichier est le cœur du TP. Il définit la politique TLS de l'application.
+
+    TROIS MODES illustrés dans ce lab :
+
+    MODE 1 — SSL Pinning actif (configuration par défaut ici)
+      → L'appli n'accepte QUE le certificat dont le hash SHA-256 est déclaré.
+      → Un proxy (Burp, mitmproxy) sera rejeté car son certificat ne correspond pas.
+      → Objection devra bypasser ce contrôle.
+
+    MODE 2 — Pinning désactivé / Trust-all (décommenter la section du bas)
+      → Accepte n'importe quel certificat CA valide.
+      → Proxy intercepte sans problème.
+
+    MODE 3 — User CA trusted (pour Burp sans Objection)
+      → Accepte les CA installées par l'utilisateur (utile pour debug).
+      → Décommenter la section <trust-anchors> avec <certificates src="user"/>.
+
+    REMARQUE :
+      En production, le hash ci-dessous doit être celui du vrai certificat cible.
+      Pour ce TP, il s'agit d'un hash fictif pour démonstration.
+      Remplacer par le vrai hash obtenu via :
+        openssl s_client -connect api.example.com:443 | openssl x509 -pubkey -noout \
+          | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary \
+          | base64
+-->
+
+<network-security-config>
+
+    <!-- ============================================================
+         MODE 1 (actif) : SSL Pinning sur le domaine cible
+         ============================================================ -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.example.com</domain>
+        <pin-set expiration="2026-12-31">
+            <!-- Hash SHA-256 de la clé publique du certificat (fictif pour TP) -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+            <!-- Backup pin (bonne pratique : toujours en avoir un second) -->
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- ============================================================
+         Configuration de base : n'autorise PAS les CA utilisateur
+         (empêche l'installation manuelle du cert Burp/mitmproxy)
+         ============================================================ -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Seules les CA système sont acceptées -->
+            <certificates src="system" />
+            <!-- DÉCOMMENTER pour autoriser les CA utilisateur (Mode 3) :
+            <certificates src="user" />
+            -->
+        </trust-anchors>
+    </base-config>
+
+    <!--
+    ============================================================
+    MODE 2 (décommenter pour désactiver le pinning) :
+    ============================================================
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.example.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
+    -->
+
+</network-security-config>

@@ -1,0 +1,4 @@
+-keep class com.example.sslpinningdemo.** { *; }
+-keep class okhttp3.** { *; }
+-keep class okio.** { *; }
+-keep class retrofit2.** { *; }

@@ -1,0 +1,2 @@
+rootProject.name = "SSLPinningDemo"
+include ':app'
